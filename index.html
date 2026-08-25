@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRED – Turn debt into a path ahead</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #0A0F1E;
+    --surface: #131D35;
+    --surface2: #1A2540;
+    --teal: #00C9B1;
+    --teal-dim: #00897B;
+    --teal-glow: rgba(0,201,177,0.15);
+    --purple: #7C4DFF;
+    --amber: #FFB300;
+    --red: #FF5252;
+    --green: #69F0AE;
+    --white: #FFFFFF;
+    --offwhite: #E8EDF5;
+    --muted: #6B7A9E;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── ONBOARDING ── */
+  #screen-welcome {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,201,177,0.12) 0%, transparent 60%);
+  }
+
+  .logo {
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--teal);
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  .logo-sub {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .welcome-headline {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .welcome-headline span { color: var(--teal); }
+
+  .welcome-sub {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 320px;
+    margin: 0 auto 40px;
+  }
+
+  .btn-primary {
+    background: var(--teal);
+    color: var(--bg);
+    border: none;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 24px rgba(0,201,177,0.35);
+  }
+
+  .btn-primary:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 36px rgba(0,201,177,0.5);
+  }
+
+  /* ── QUIZ ── */
+  #screen-quiz {
+    padding: 0;
+    background: var(--bg);
+  }
+
+  .quiz-header {
+    padding: 24px 24px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quiz-logo {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+
+  .progress-track {
+    background: rgba(255,255,255,0.08);
+    height: 6px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: linear-gradient(90deg, var(--teal), #00e5cc);
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .quiz-body {
+    flex: 1;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .quiz-step-label {
+    font-size: 12px;
+    color: var(--teal);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .quiz-question {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+
+  .quiz-hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .quiz-option {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+  }
+
+  .quiz-option:hover {
+    border-color: var(--teal);
+    background: var(--teal-glow);
+  }
+
+  .quiz-option.selected {
+    border-color: var(--teal);
+    background: var(--teal-glow);
+  }
+
+  .option-emoji { font-size: 24px; width: 32px; text-align: center; }
+
+  .option-text { flex: 1; }
+  .option-title { font-size: 15px; font-weight: 600; }
+  .option-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Input fields */
+  .debt-inputs { display: flex; flex-direction: column; gap: 14px; }
+
+  .debt-input-row {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.18s;
+  }
+
+  .debt-input-row:focus-within { border-color: var(--teal); }
+
+  .debt-input-row .emoji { font-size: 22px; }
+
+  .debt-input-inner { flex: 1; }
+
+  .debt-input-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+  }
+
+  .debt-input-wrap { display: flex; align-items: center; gap: 4px; }
+
+  .currency { font-size: 18px; font-weight: 700; color: var(--teal); }
+
+  .debt-input-field {
+    background: transparent;
+    border: none;
+    color: var(--white);
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+    outline: none;
+  }
+
+  .debt-input-field::placeholder { color: rgba(255,255,255,0.2); }
+
+  .quiz-nav {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  .btn-next {
+    width: 100%;
+    background: var(--teal);
+    color: var(--bg);
+    border: none;
+    padding: 16px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 0 20px rgba(0,201,177,0.3);
+  }
+
+  .btn-next:hover { transform: scale(1.02); }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── LOADING ── */
+  #screen-loading {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    background: radial-gradient(ellipse at 50% 30%, rgba(124,77,255,0.15) 0%, transparent 60%);
+  }
+
+  .loading-logo { font-size: 36px; font-weight: 900; color: var(--teal); margin-bottom: 40px; }
+
+  .loading-spinner {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    border: 4px solid rgba(0,201,177,0.15);
+    border-top-color: var(--teal);
+    animation: spin 1s linear infinite;
+    margin: 0 auto 32px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-steps { display: flex; flex-direction: column; gap: 12px; text-align: left; max-width: 280px; margin: 0 auto; }
+
+  .loading-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+
+  .loading-step.done { color: var(--white); }
+
+  .step-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.3s;
+  }
+
+  .loading-step.done .step-dot {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg);
+  }
+
+  /* ── DASHBOARD ── */
+  #screen-dashboard {
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .dash-header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dash-greeting { font-size: 13px; color: var(--muted); }
+  .dash-name { font-size: 20px; font-weight: 800; }
+
+  .dash-level {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber);
+  }
+
+  /* Banner motivazionale */
+  .motivation-banner {
+    margin: 16px 20px 0;
+    background: linear-gradient(135deg, rgba(124,77,255,0.25), rgba(0,201,177,0.15));
+    border: 1px solid rgba(124,77,255,0.3);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .motivation-banner:hover { opacity: 0.85; }
+
+  .banner-icon { font-size: 28px; }
+
+  .banner-text { flex: 1; }
+  .banner-title { font-size: 13px; font-weight: 700; color: var(--offwhite); }
+  .banner-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .banner-arrow { color: var(--muted); font-size: 18px; }
+
+  /* Score card */
+  .score-card {
+    margin: 16px 20px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; left: 50%; transform: translateX(-50%);
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(0,201,177,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .score-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+
+  .score-ring {
+    width: 140px; height: 140px;
+    margin: 0 auto 12px;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 10; }
+  .score-ring-fill {
+    fill: none;
+    stroke: url(#scoreGrad);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 377;
+    stroke-dashoffset: 377;
+    transition: stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .score-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .score-number { font-size: 38px; font-weight: 900; color: var(--teal); line-height: 1; }
+  .score-max { font-size: 13px; color: var(--muted); }
+
+  .score-desc { font-size: 13px; color: var(--offwhite); }
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,179,0,0.12);
+    border: 1px solid rgba(255,179,0,0.25);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-top: 8px;
+  }
+
+  /* Debts section */
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0 20px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
+
+  .debt-cards { padding: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+
+  .debt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.18s;
+  }
+
+  .debt-card:hover { border-color: rgba(0,201,177,0.3); }
+
+  .debt-card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .debt-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .debt-info { flex: 1; }
+  .debt-name { font-size: 14px; font-weight: 700; }
+  .debt-amount { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .debt-pct {
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  .debt-bar-track {
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .debt-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Achievements */
+  .achievements { padding: 0 20px; display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .achievements::-webkit-scrollbar { display: none; }
+
+  .achievement {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    min-width: 110px;
+    text-align: center;
+    flex-shrink: 0;
+    transition: border-color 0.18s;
+  }
+
+  .achievement.unlocked { border-color: rgba(0,201,177,0.3); }
+  .achievement.locked { opacity: 0.45; }
+
+  .ach-icon { font-size: 28px; margin-bottom: 6px; }
+  .ach-name { font-size: 10px; font-weight: 700; color: var(--offwhite); }
+  .ach-desc { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    margin-top: auto;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 12px 0 20px;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.15s;
+    font-size: 20px;
+  }
+
+  .nav-item.active { opacity: 1; }
+  .nav-label { font-size: 10px; font-weight: 600; color: var(--teal); }
+
+  /* ── SIMULATOR ── */
+  #screen-simulator {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .sim-header {
+    padding: 20px 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .btn-back {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--white);
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sim-title { font-size: 18px; font-weight: 800; }
+
+  .sim-body { flex: 1; padding: 20px; overflow-y: auto; }
+
+  .sim-debt-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+
+  .sim-debt-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .sim-debt-btn.active {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: var(--teal-glow);
+  }
+
+  .sim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .sim-card-title { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+
+  .sim-amount { font-size: 32px; font-weight: 900; color: var(--teal); }
+  .sim-amount-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .sim-slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .sim-slider-label span:first-child { font-size: 14px; font-weight: 600; }
+  .sim-slider-value { font-size: 18px; font-weight: 800; color: var(--teal); }
+
+  input[type=range] {
+    width: 100%;
+    appearance: none;
+    height: 6px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    outline: none;
+    margin-bottom: 6px;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--teal);
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0,201,177,0.5);
+  }
+
+  .sim-results { display: flex; gap: 10px; margin-top: 16px; }
+
+  .sim-result {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .sim-result-icon { font-size: 22px; margin-bottom: 6px; }
+  .sim-result-value { font-size: 16px; font-weight: 800; color: var(--teal); }
+  .sim-result-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .sim-compare {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .scenario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .scenario:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .scenario-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .scenario-info { flex: 1; }
+  .scenario-name { font-size: 13px; font-weight: 600; }
+  .scenario-date { font-size: 12px; color: var(--muted); }
+
+  .scenario-saving {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* Transitions */
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Scrollable dashboard */
+  .dash-scroll { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+  .dash-scroll::-webkit-scrollbar { display: none; }
+
+  .dash-debt-top { display: flex; justify-content: space-between; align-items: flex-start; }
+
+  .dash-total-owed {
+    margin: 16px 20px 0;
+    background: linear-gradient(135deg, rgba(0,201,177,0.08), rgba(124,77,255,0.08));
+    border: 1px solid rgba(0,201,177,0.15);
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .total-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .total-value { font-size: 26px; font-weight: 900; color: var(--white); }
+  .total-trend { font-size: 12px; color: var(--green); font-weight: 700; }
+
+</style>
+</head>
+<body>
+
+<!-- ════ SCREEN 1: WELCOME ════ -->
+<div id="screen-welcome" class="screen active fade-in">
+  <div class="logo">FRED</div>
+  <div class="logo-sub">Turn debt into a path ahead</div>
+
+  <div style="font-size: 72px; margin-bottom: 24px;">🚀</div>
+
+  <h1 class="welcome-headline">
+    Diventa <span>debt-free</span><br>più velocemente
+  </h1>
+  <p class="welcome-sub">
+    Il tuo piano personalizzato per estinguere i debiti — con il giusto sprint ogni settimana.
+  </p>
+
+  <button class="btn-primary" onclick="showScreen('quiz')">Inizia ora — è gratis</button>
+
+  <p style="font-size: 12px; color: var(--muted); margin-top: 20px;">Già 800+ aziende si fidano di FRED 🏆</p>
+</div>
+
+<!-- ════ SCREEN 2: QUIZ ════ -->
+<div id="screen-quiz" class="screen fade-in">
+  <div class="quiz-header">
+    <div class="quiz-logo">FRED</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="quiz-progress" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <div class="quiz-body" id="quiz-body">
+    <!-- Steps injected by JS -->
+  </div>
+</div>
+
+<!-- ════ SCREEN 3: LOADING ════ -->
+<div id="screen-loading" class="screen">
+  <div class="loading-logo">FRED</div>
+  <div style="font-size: 48px; margin-bottom: 24px;">⚡</div>
+  <p style="font-size: 18px; font-weight: 700; margin-bottom: 6px;">Stiamo costruendo</p>
+  <p style="font-size: 18px; font-weight: 700; color: var(--teal); margin-bottom: 32px;">il tuo piano personale</p>
+  <div class="loading-spinner"></div>
+  <div class="loading-steps" id="loading-steps">
+    <div class="loading-step" id="ls1"><div class="step-dot">✓</div>Analisi dei tuoi debiti</div>
+    <div class="loading-step" id="ls2"><div class="step-dot">✓</div>Calcolo Debt Freedom Score</div>
+    <div class="loading-step" id="ls3"><div class="step-dot">✓</div>Ottimizzazione degli interessi</div>
+    <div class="loading-step" id="ls4"><div class="step-dot">✓</div>Piano di rimborso personalizzato</div>
+  </div>
+</div>
+
+<!-- ════ SCREEN 4: DASHBOARD ════ -->
+<div id="screen-dashboard" class="screen fade-in">
+  <div class="dash-header">
+    <div>
+      <div class="dash-greeting">Bentornato 👋</div>
+      <div class="dash-name" id="dash-name">Mario</div>
+    </div>
+    <div class="dash-level">🏆 <span id="dash-level-text">Level 2</span></div>
+  </div>
+
+  <div class="dash-scroll">
+    <!-- Banner motivazionale -->
+    <div class="motivation-banner" onclick="cycleBanner()">
+      <div class="banner-icon" id="banner-icon">🔥</div>
+      <div class="banner-text">
+        <div class="banner-title" id="banner-title">Sei a +12 punti questa settimana!</div>
+        <div class="banner-sub" id="banner-sub">Continua così — sei sulla buona strada 🚀</div>
+      </div>
+      <div class="banner-arrow">›</div>
+    </div>
+
+    <!-- Totale residuo -->
+    <div class="dash-total-owed">
+      <div>
+        <div class="total-label">DEBITO TOTALE RESIDUO</div>
+        <div class="total-value" id="total-owed">€0</div>
+      </div>
+      <div style="text-align:right">
+        <div class="total-trend" id="total-trend">▼ -€320 / mese</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:3px">vs mese scorso</div>
+      </div>
+    </div>
+
+    <!-- Debt Freedom Score -->
+    <div class="score-card" style="margin-top:16px; margin-left:20px; margin-right:20px;">
+      <div class="score-label">Debt Freedom Score</div>
+      <div class="score-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#00C9B1"/>
+              <stop offset="100%" style="stop-color:#7C4DFF"/>
+            </linearGradient>
+          </defs>
+          <circle class="score-ring-bg" cx="70" cy="70" r="60"/>
+          <circle class="score-ring-fill" id="score-ring-fill" cx="70" cy="70" r="60"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-number" id="score-number">0</div>
+          <div class="score-max">/100</div>
+        </div>
+      </div>
+      <div class="score-desc" id="score-desc">Stai progredendo bene!</div>
+      <div class="score-badge">🏅 <span id="score-badge-text">Debt Starter</span></div>
+    </div>
+
+    <!-- I tuoi debiti -->
+    <div class="section-title" style="margin-top:20px;">I tuoi debiti</div>
+    <div class="debt-cards" id="debt-cards"></div>
+
+    <!-- Achievement -->
+    <div class="section-title" style="margin-top:20px;">I tuoi badge</div>
+    <div class="achievements">
+      <div class="achievement unlocked">
+        <div class="ach-icon">🚀</div>
+        <div class="ach-name">Starter</div>
+        <div class="ach-desc">Primo accesso</div>
+      </div>
+      <div class="achievement unlocked" id="ach-consistent">
+        <div class="ach-icon">🔥</div>
+        <div class="ach-name">On Fire</div>
+        <div class="ach-desc">3 mesi di fila</div>
+      </div>
+      <div class="achievement locked">
+        <div class="ach-icon">💪</div>
+        <div class="ach-name">Crusher</div>
+        <div class="ach-desc">Score &gt; 50</div>
+      </div>
+      <div class="achievement locked">
+        <div class="ach-icon">⚡</div>
+        <div class="ach-name">Accelerator</div>
+        <div class="ach-desc">+€100/mese</div>
+      </div>
+      <div class="achievement locked">
+        <div class="ach-icon">👑</div>
+        <div class="ach-name">Debt Free</div>
+        <div class="ach-desc">Score 100!</div>
+      </div>
+    </div>
+
+    <div style="height: 10px;"></div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showScreen('dashboard')">
+      <span>🏠</span><span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('simulator')">
+      <span>⚡</span><span class="nav-label">Simula</span>
+    </div>
+    <div class="nav-item" style="opacity:0.3;">
+      <span>📊</span><span class="nav-label">Analisi</span>
+    </div>
+    <div class="nav-item" style="opacity:0.3;">
+      <span>👤</span><span class="nav-label">Profilo</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SCREEN 5: SIMULATOR ════ -->
+<div id="screen-simulator" class="screen fade-in">
+  <div class="sim-header">
+    <button class="btn-back" onclick="showScreen('dashboard')">‹</button>
+    <div class="sim-title">⚡ Simulatore Payoff</div>
+  </div>
+
+  <div class="sim-body">
+    <div class="sim-debt-selector" id="sim-debt-selector"></div>
+
+    <div class="sim-card">
+      <div class="sim-card-title">Debito selezionato</div>
+      <div class="sim-amount" id="sim-selected-amount">€0</div>
+      <div class="sim-amount-sub" id="sim-selected-info">Rata attuale: €0/mese</div>
+    </div>
+
+    <div class="sim-card">
+      <div class="sim-slider-label">
+        <span>Extra mensile</span>
+        <span class="sim-slider-value">+€<span id="slider-val">50</span></span>
+      </div>
+      <input type="range" id="extra-slider" min="0" max="500" step="25" value="50" oninput="updateSimulator()">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:4px;">
+        <span>€0</span><span>€500</span>
+      </div>
+
+      <div class="sim-results" id="sim-results">
+        <div class="sim-result">
+          <div class="sim-result-icon">📅</div>
+          <div class="sim-result-value" id="sim-months-saved">0 mesi</div>
+          <div class="sim-result-label">prima</div>
+        </div>
+        <div class="sim-result">
+          <div class="sim-result-icon">💰</div>
+          <div class="sim-result-value" id="sim-interest-saved">€0</div>
+          <div class="sim-result-label">interessi risparmiati</div>
+        </div>
+        <div class="sim-result">
+          <div class="sim-result-icon">🏁</div>
+          <div class="sim-result-value" id="sim-end-date">—</div>
+          <div class="sim-result-label">sei libero</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-compare">
+      <div style="font-size:13px; font-weight:700; margin-bottom:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;">Confronto scenari</div>
+      <div class="scenario">
+        <div class="scenario-dot" style="background:var(--muted)"></div>
+        <div class="scenario-info">
+          <div class="scenario-name">Continuo così</div>
+          <div class="scenario-date" id="sc-base-date">—</div>
+        </div>
+        <div class="scenario-saving" style="background:rgba(107,122,158,0.15); color:var(--muted)">Attuale</div>
+      </div>
+      <div class="scenario">
+        <div class="scenario-dot" style="background:var(--teal)"></div>
+        <div class="scenario-info">
+          <div class="scenario-name">Con extra mensile</div>
+          <div class="scenario-date" id="sc-extra-date">—</div>
+        </div>
+        <div class="scenario-saving" id="sc-extra-saving" style="background:rgba(0,201,177,0.12); color:var(--teal)">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showScreen('dashboard')">
+      <span>🏠</span><span class="nav-label" style="color:var(--muted)">Home</span>
+    </div>
+    <div class="nav-item active" onclick="showScreen('simulator')">
+      <span>⚡</span><span class="nav-label">Simula</span>
+    </div>
+    <div class="nav-item" style="opacity:0.3;"><span>📊</span><span class="nav-label" style="color:var(--muted)">Analisi</span></div>
+    <div class="nav-item" style="opacity:0.3;"><span>👤</span><span class="nav-label" style="color:var(--muted)">Profilo</span></div>
+  </div>
+</div>
+
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const state = {
+  name: 'Mario',
+  debts: [],
+  quizStep: 0,
+  selectedDebt: 0,
+  bannerIndex: 0,
+};
+
+const BANNERS = [
+  { icon:'🔥', title:'Sei a +12 punti questa settimana!', sub:'Continua così — sei sulla buona strada 🚀' },
+  { icon:'🎯', title:'Obiettivo mensile: -€320 di debito', sub:'Hai già raggiunto il 68% — ottimo lavoro!' },
+  { icon:'💡', title:'Suggerimento FRED', sub:'Con €50 extra paghi il mutuo 14 mesi prima!' },
+  { icon:'🏆', title:'Badge sbloccato: "On Fire"!', sub:'3 mesi consecutivi di pagamenti puntuali' },
+  { icon:'📈', title:'Il tuo score è salito di 8 punti', sub:'Sei a quota 42 — ancora un po\' e sblocchi "Crusher"' },
+];
+
+const DEBT_ICONS = ['🏠','🚗','💳','🎓','💊','🏦'];
+const DEBT_COLORS = ['#00C9B1','#7C4DFF','#FFB300','#FF5252','#69F0AE','#64B5F6'];
+
+const QUIZ_STEPS = [
+  {
+    key: 'goal',
+    label: 'Passo 1 di 4',
+    question: 'Qual è il tuo obiettivo principale?',
+    hint: 'Scegli quello che senti più tuo',
+    type: 'option',
+    options: [
+      { emoji:'😤', title:'Liberarmi dai debiti', desc:'Voglio estinguere tutto il prima possibile' },
+      { emoji:'💡', title:'Capire la mia situazione', desc:'Non ho un quadro chiaro dei miei debiti' },
+      { emoji:'💸', title:'Risparmiare sugli interessi', desc:'Sto pagando troppo, voglio ottimizzare' },
+      { emoji:'📅', title:'Pianificare il futuro', desc:'Voglio sapere quando sarò libero dai debiti' },
+    ]
+  },
+  {
+    key: 'debtTypes',
+    label: 'Passo 2 di 4',
+    question: 'Che tipo di debiti hai?',
+    hint: 'Puoi selezionarne più di uno',
+    type: 'multiOption',
+    options: [
+      { emoji:'🏠', title:'Mutuo casa', desc:'' },
+      { emoji:'🚗', title:'Prestito auto', desc:'' },
+      { emoji:'💳', title:'Carta di credito', desc:'' },
+      { emoji:'🎓', title:'Prestito universitario', desc:'' },
+      { emoji:'🏦', title:'Finanziamento personale', desc:'' },
+    ]
+  },
+  {
+    key: 'amounts',
+    label: 'Passo 3 di 4',
+    question: 'Quanto devi ancora pagare?',
+    hint: 'Anche una stima va bene — potrai aggiustare dopo',
+    type: 'inputs',
+  },
+  {
+    key: 'name',
+    label: 'Passo 4 di 4',
+    question: 'Come ti chiami?',
+    hint: 'Per personalizzare la tua esperienza',
+    type: 'text',
+    placeholder: 'Il tuo nome',
+  }
+];
+
+let selectedOptions = {};
+let selectedMulti = [];
+let inputValues = {};
+let textValue = '';
+
+// ── SCREENS ────────────────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + name);
+  el.classList.add('active');
+  el.classList.remove('fade-in');
+  void el.offsetWidth;
+  el.classList.add('fade-in');
+
+  if (name === 'quiz') renderQuizStep();
+  if (name === 'simulator') renderSimulator();
+}
+
+// ── QUIZ ───────────────────────────────────────────────────────────────────
+function renderQuizStep() {
+  const step = QUIZ_STEPS[state.quizStep];
+  const pct = ((state.quizStep) / QUIZ_STEPS.length) * 100;
+  document.getElementById('quiz-progress').style.width = pct + '%';
+
+  let html = `
+    <div class="quiz-step-label fade-in">${step.label}</div>
+    <div class="quiz-question fade-in">${step.question}</div>
+    <div class="quiz-hint fade-in">${step.hint}</div>
+    <div class="quiz-options fade-in" id="quiz-options">
+  `;
+
+  if (step.type === 'option') {
+    step.options.forEach((opt, i) => {
+      html += `<div class="quiz-option" onclick="selectOption(${i})" id="opt-${i}">
+        <div class="option-emoji">${opt.emoji}</div>
+        <div class="option-text">
+          <div class="option-title">${opt.title}</div>
+          ${opt.desc ? `<div class="option-desc">${opt.desc}</div>` : ''}
+        </div>
+      </div>`;
+    });
+  } else if (step.type === 'multiOption') {
+    selectedMulti = [];
+    step.options.forEach((opt, i) => {
+      html += `<div class="quiz-option" onclick="toggleMulti(${i}, this)" id="opt-${i}">
+        <div class="option-emoji">${opt.emoji}</div>
+        <div class="option-text">
+          <div class="option-title">${opt.title}</div>
+        </div>
+        <div id="check-${i}" style="color:var(--teal); font-size:18px; display:none;">✓</div>
+      </div>`;
+    });
+  } else if (step.type === 'inputs') {
+    html += `<div class="debt-inputs" id="debt-inputs-container">`;
+    (selectedMulti.length ? selectedMulti : [0,1,2]).forEach(i => {
+      const opt = QUIZ_STEPS[1].options[i];
+      html += `
+        <div class="debt-input-row">
+          <div class="emoji">${opt.emoji}</div>
+          <div class="debt-input-inner">
+            <div class="debt-input-label">${opt.title}</div>
+            <div class="debt-input-wrap">
+              <span class="currency">€</span>
+              <input class="debt-input-field" type="number" placeholder="0" id="inp-${i}"
+                oninput="checkInputs()" min="0" max="9999999">
+            </div>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  } else if (step.type === 'text') {
+    html += `<div class="debt-input-row">
+      <div class="emoji">👤</div>
+      <div class="debt-input-inner">
+        <div class="debt-input-label">Il tuo nome</div>
+        <input class="debt-input-field" type="text" placeholder="Es. Mario" id="name-input"
+          oninput="textValue=this.value; checkInputs()" style="font-size:20px;">
+      </div>
+    </div>`;
+  }
+
+  html += `</div>`;
+
+  let btnLabel = state.quizStep < QUIZ_STEPS.length - 1 ? 'Avanti →' : 'Crea il mio piano 🚀';
+  let btnDisabled = step.type === 'option' ? 'disabled' : '';
+
+  html += `<div class="quiz-nav">
+    <button class="btn-next" id="btn-next" onclick="nextStep()" ${btnDisabled}>${btnLabel}</button>
+  </div>`;
+
+  document.getElementById('quiz-body').innerHTML = html;
+}
+
+function selectOption(i) {
+  document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+  document.getElementById('opt-' + i).classList.add('selected');
+  selectedOptions[state.quizStep] = i;
+  document.getElementById('btn-next').disabled = false;
+}
+
+function toggleMulti(i, el) {
+  if (selectedMulti.includes(i)) {
+    selectedMulti = selectedMulti.filter(x => x !== i);
+    el.classList.remove('selected');
+    document.getElementById('check-' + i).style.display = 'none';
+  } else {
+    selectedMulti.push(i);
+    el.classList.add('selected');
+    document.getElementById('check-' + i).style.display = 'block';
+  }
+  document.getElementById('btn-next').disabled = selectedMulti.length === 0;
+}
+
+function checkInputs() {
+  const step = QUIZ_STEPS[state.quizStep];
+  if (step.type === 'inputs') {
+    const anyFilled = (selectedMulti.length ? selectedMulti : [0,1,2])
+      .some(i => {
+        const el = document.getElementById('inp-' + i);
+        return el && parseFloat(el.value) > 0;
+      });
+    document.getElementById('btn-next').disabled = !anyFilled;
+  } else if (step.type === 'text') {
+    document.getElementById('btn-next').disabled = !textValue.trim();
+  }
+}
+
+function nextStep() {
+  const step = QUIZ_STEPS[state.quizStep];
+
+  if (step.type === 'inputs') {
+    state.debts = [];
+    (selectedMulti.length ? selectedMulti : [0,1,2]).forEach(i => {
+      const el = document.getElementById('inp-' + i);
+      const val = parseFloat(el?.value) || 0;
+      if (val > 0) {
+        const opt = QUIZ_STEPS[1].options[i];
+        state.debts.push({
+          name: opt.title,
+          emoji: opt.emoji,
+          total: val,
+          remaining: val,
+          rate: 4.5 + Math.random() * 3,
+          monthlyPayment: Math.round(val / 120),
+          paidPct: Math.round(10 + Math.random() * 40),
+          color: DEBT_COLORS[i % DEBT_COLORS.length],
+        });
+      }
+    });
+    state.debts.forEach(d => {
+      d.remaining = Math.round(d.total * (1 - d.paidPct / 100));
+      d.monthlyPayment = Math.round(d.remaining / (12 * (3 + Math.random() * 5)));
+    });
+  }
+
+  if (step.type === 'text') {
+    state.name = textValue.trim() || 'Mario';
+  }
+
+  if (state.quizStep < QUIZ_STEPS.length - 1) {
+    state.quizStep++;
+    renderQuizStep();
+  } else {
+    startLoading();
+  }
+}
+
+// ── LOADING ────────────────────────────────────────────────────────────────
+function startLoading() {
+  showScreen('loading');
+  const steps = ['ls1','ls2','ls3','ls4'];
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      document.getElementById(id).classList.add('done');
+    }, 600 + i * 700);
+  });
+  setTimeout(() => {
+    buildDashboard();
+    showScreen('dashboard');
+    setTimeout(animateScore, 300);
+    confetti();
+  }, 3800);
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+function buildDashboard() {
+  document.getElementById('dash-name').textContent = state.name;
+
+  const totalOwed = state.debts.reduce((s, d) => s + d.remaining, 0);
+  document.getElementById('total-owed').textContent = '€' + totalOwed.toLocaleString('it-IT');
+
+  const avgPaid = state.debts.length
+    ? state.debts.reduce((s, d) => s + d.paidPct, 0) / state.debts.length
+    : 0;
+  const score = Math.round(avgPaid * 0.8 + Math.random() * 10);
+  state.score = Math.min(score, 100);
+
+  // Level
+  const lvl = state.score < 25 ? 1 : state.score < 50 ? 2 : state.score < 75 ? 3 : 4;
+  const badges = ['Debt Starter','Debt Builder','Debt Crusher','Debt Master'];
+  document.getElementById('dash-level-text').textContent = 'Level ' + lvl;
+  document.getElementById('score-badge-text').textContent = badges[lvl - 1];
+
+  // Debt cards
+  let cardsHtml = '';
+  state.debts.forEach((d, i) => {
+    cardsHtml += `
+      <div class="debt-card" onclick="openDebt(${i})">
+        <div class="debt-card-top">
+          <div class="debt-icon" style="background:${d.color}22;">${d.emoji}</div>
+          <div class="debt-info">
+            <div class="debt-name">${d.name}</div>
+            <div class="debt-amount">Residuo: €${d.remaining.toLocaleString('it-IT')} · €${d.monthlyPayment}/mese</div>
+          </div>
+          <div class="debt-pct" style="color:${d.color};">${d.paidPct}%</div>
+        </div>
+        <div class="debt-bar-track">
+          <div class="debt-bar-fill" id="bar-${i}" style="width:0%; background:${d.color};"></div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('debt-cards').innerHTML = cardsHtml;
+
+  setTimeout(() => {
+    state.debts.forEach((d, i) => {
+      const el = document.getElementById('bar-' + i);
+      if (el) el.style.width = d.paidPct + '%';
+    });
+  }, 400);
+}
+
+function animateScore() {
+  const target = state.score || 42;
+  const el = document.getElementById('score-number');
+  const ring = document.getElementById('score-ring-fill');
+  const circ = 2 * Math.PI * 60;
+  const offset = circ - (target / 100) * circ;
+  ring.style.strokeDashoffset = offset;
+
+  let cur = 0;
+  const interval = setInterval(() => {
+    cur = Math.min(cur + 2, target);
+    el.textContent = cur;
+    if (cur >= target) clearInterval(interval);
+  }, 30);
+
+  const descs = [
+    [0, 30, 'Stai partendo — ogni passo conta! 💪'],
+    [30, 60, 'Buon progresso — sei sulla giusta strada!'],
+    [60, 80, 'Ottimo lavoro — quasi a metà del percorso!'],
+    [80, 100, 'Sei vicino alla libertà finanziaria! 🏆'],
+  ];
+  const desc = descs.find(d => target >= d[0] && target < d[1]);
+  if (desc) document.getElementById('score-desc').textContent = desc[2];
+}
+
+function openDebt(i) {
+  state.selectedDebt = i;
+  showScreen('simulator');
+}
+
+// ── BANNERS ────────────────────────────────────────────────────────────────
+function cycleBanner() {
+  state.bannerIndex = (state.bannerIndex + 1) % BANNERS.length;
+  const b = BANNERS[state.bannerIndex];
+  document.getElementById('banner-icon').textContent = b.icon;
+  document.getElementById('banner-title').textContent = b.title;
+  document.getElementById('banner-sub').textContent = b.sub;
+}
+
+// ── SIMULATOR ──────────────────────────────────────────────────────────────
+function renderSimulator() {
+  if (!state.debts.length) return;
+
+  let btnHtml = '';
+  state.debts.forEach((d, i) => {
+    btnHtml += `<button class="sim-debt-btn ${i === state.selectedDebt ? 'active' : ''}"
+      onclick="selectSimDebt(${i})">${d.emoji} ${d.name}</button>`;
+  });
+  document.getElementById('sim-debt-selector').innerHTML = btnHtml;
+
+  updateSimDebtInfo();
+  updateSimulator();
+}
+
+function selectSimDebt(i) {
+  state.selectedDebt = i;
+  document.querySelectorAll('.sim-debt-btn').forEach((b, j) => {
+    b.classList.toggle('active', j === i);
+  });
+  updateSimDebtInfo();
+  updateSimulator();
+}
+
+function updateSimDebtInfo() {
+  const d = state.debts[state.selectedDebt];
+  if (!d) return;
+  document.getElementById('sim-selected-amount').textContent = '€' + d.remaining.toLocaleString('it-IT');
+  document.getElementById('sim-selected-info').textContent =
+    `Rata attuale: €${d.monthlyPayment}/mese · Tasso: ${d.rate.toFixed(1)}%`;
+}
+
+function updateSimulator() {
+  const d = state.debts[state.selectedDebt];
+  if (!d) return;
+
+  const extra = parseInt(document.getElementById('extra-slider').value);
+  document.getElementById('slider-val').textContent = extra;
+
+  const monthlyRate = d.rate / 100 / 12;
+  const baseMonths = calcMonths(d.remaining, d.monthlyPayment, monthlyRate);
+  const extraMonths = calcMonths(d.remaining, d.monthlyPayment + extra, monthlyRate);
+  const savedMonths = Math.max(0, baseMonths - extraMonths);
+  const baseInterest = calcTotalInterest(d.remaining, d.monthlyPayment, monthlyRate, baseMonths);
+  const extraInterest = calcTotalInterest(d.remaining, d.monthlyPayment + extra, monthlyRate, extraMonths);
+  const savedInterest = Math.max(0, baseInterest - extraInterest);
+
+  const now = new Date();
+  const baseEnd = new Date(now); baseEnd.setMonth(baseEnd.getMonth() + baseMonths);
+  const extraEnd = new Date(now); extraEnd.setMonth(extraEnd.getMonth() + extraMonths);
+  const fmt = d => d.toLocaleDateString('it-IT', { month: 'short', year: 'numeric' });
+
+  document.getElementById('sim-months-saved').textContent = savedMonths + ' mesi';
+  document.getElementById('sim-interest-saved').textContent = '€' + Math.round(savedInterest).toLocaleString('it-IT');
+  document.getElementById('sim-end-date').textContent = fmt(extraEnd);
+  document.getElementById('sc-base-date').textContent = fmt(baseEnd);
+  document.getElementById('sc-extra-date').textContent = extra > 0 ? fmt(extraEnd) : fmt(baseEnd);
+  document.getElementById('sc-extra-saving').textContent = savedMonths > 0 ? '-' + savedMonths + ' mesi' : 'Invariato';
+}
+
+function calcMonths(principal, monthly, rate) {
+  if (monthly <= 0 || rate <= 0) return Math.ceil(principal / Math.max(monthly, 1));
+  if (monthly <= principal * rate) return 9999;
+  return Math.ceil(-Math.log(1 - (principal * rate) / monthly) / Math.log(1 + rate));
+}
+
+function calcTotalInterest(principal, monthly, rate, months) {
+  return Math.max(0, monthly * months - principal);
+}
+
+// ── CONFETTI ───────────────────────────────────────────────────────────────
+function confetti() {
+  const container = document.getElementById('confetti');
+  const colors = ['#00C9B1','#7C4DFF','#FFB300','#FF5252','#69F0AE'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    piece.style.animationDelay = Math.random() * 0.8 + 's';
+    piece.style.width = piece.style.height = (6 + Math.random() * 8) + 'px';
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  showScreen('welcome');
+});
+</script>
+</body>
+</html>
